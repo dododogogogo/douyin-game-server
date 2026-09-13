@@ -40,6 +40,26 @@ spring:
 server:
   port: 8080
 
+# ===== 登录鉴权模块(app.auth)=====
+app:
+  auth:
+    # token 模式:jwt(纯JWT) | session(Redis会话) | hybrid(JWT+Redis混合,默认)
+    token-mode: hybrid
+    jwt:
+      # ≥32字节,生产环境务必通过环境变量 JWT_SECRET 注入
+      secret: ${JWT_SECRET:douyin-game-ltqd-default-secret-key-change-me-0123456789}
+      access-ttl: 15m
+      issuer: douyin-game-ltqd
+    session:
+      ttl: 7d
+    hybrid:
+      access-ttl: 15m
+      refresh-ttl: 30d
+    redis-key:
+      session: auth:session:
+      refresh: auth:refresh:
+      blacklist: auth:blacklist:
+
 management:
   endpoint:
     health:
