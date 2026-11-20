@@ -5,7 +5,6 @@ import com.example.douyin_game_ltqd.auth.filter.TokenAuthenticationFilter;
 import com.example.douyin_game_ltqd.auth.token.TokenManager;
 import com.example.douyin_game_ltqd.common.api.ApiResponse;
 import com.example.douyin_game_ltqd.common.api.ErrorCode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,6 +17,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.charset.StandardCharsets;
 
@@ -33,7 +33,7 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http,
                                                    TokenManager tokenManager,
-                                                   ObjectMapper objectMapper) throws Exception {
+                                                   JsonMapper jsonMapper) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(AbstractHttpConfigurer::disable)
@@ -49,9 +49,9 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .exceptionHandling(eh -> eh
                         .authenticationEntryPoint((request, response, ex) ->
-                                writeJson(response, 401, ErrorCode.UNAUTHORIZED, objectMapper))
+                                writeJson(response, 401, ErrorCode.UNAUTHORIZED, jsonMapper))
                         .accessDeniedHandler((request, response, ex) ->
-                                writeJson(response, 403, ErrorCode.FORBIDDEN, objectMapper)))
+                                writeJson(response, 403, ErrorCode.FORBIDDEN, jsonMapper)))
                 .addFilterBefore(new TokenAuthenticationFilter(tokenManager),
                         UsernamePasswordAuthenticationFilter.class);
         return http.build();
@@ -63,10 +63,10 @@ public class SecurityConfig {
     }
 
     private void writeJson(jakarta.servlet.http.HttpServletResponse response,
-                           int status, ErrorCode code, ObjectMapper objectMapper) throws java.io.IOException {
+                           int status, ErrorCode code, JsonMapper jsonMapper) throws java.io.IOException {
         response.setStatus(status);
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        objectMapper.writeValue(response.getWriter(), ApiResponse.error(code));
+        response.getWriter().write(jsonMapper.writeValueAsString(ApiResponse.error(code)));
     }
 }

@@ -20,10 +20,7 @@ import java.util.UUID;
 @Component
 public class JwtProvider {
 
-    /** 载荷中账号ID的 claim 名 */
-    private static final String CLAIM_ACCOUNT_ID = "accountId";
-
-    /** 载荷中账号名的 claim 名 */
+    /** 载荷中账号名的 claim 名(账号ID走标准 sub 声明) */
     private static final String CLAIM_USERNAME = "username";
 
     private final SecretKey key;
@@ -58,8 +55,13 @@ public class JwtProvider {
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
+        // 账号ID写在标准 sub 中,必须与 generate() 保持一致
+        String subject = claims.getSubject();
+        if (subject == null || subject.isBlank()) {
+            throw new JwtException("JWT 缺少 sub 声明");
+        }
         return new JwtPayload(
-                Long.valueOf(claims.get(CLAIM_ACCOUNT_ID, String.class)),
+                Long.valueOf(subject),
                 claims.get(CLAIM_USERNAME, String.class),
                 claims.getId());
     }

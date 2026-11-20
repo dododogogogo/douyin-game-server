@@ -55,10 +55,11 @@ app:
     hybrid:
       access-ttl: 15m
       refresh-ttl: 30d
+    # 键前缀含冒号,必须以引号包裹,否则 snakeyaml 会报 "mapping values are not allowed here"
     redis-key:
-      session: auth:session:
-      refresh: auth:refresh:
-      blacklist: auth:blacklist:
+      session: "auth:session:"
+      refresh: "auth:refresh:"
+      blacklist: "auth:blacklist:"
 
 management:
   endpoint:
